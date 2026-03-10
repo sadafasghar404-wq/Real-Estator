@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bahria Town Real Estate Aggregator</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-gradient: linear-gradient(135deg, #09090b 0%, #18181b 100%);
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  
+  --accent-primary: #10b981; /* Emerald Green */
+  --accent-glow: rgba(16, 185, 129, 0.3);
+  --accent-blue: #3b82f6; /* Blue for OLX */
+  --accent-yellow: #f59e0b; /* Amber for Zameen */
+
+  --glass-bg: rgba(255, 255, 255, 0.03);
+  --glass-hover: rgba(255, 255, 255, 0.06);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  --glass-blur: blur(16px);
+  --glass-radius: 20px;
+
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg-gradient);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Utilities */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--glass-radius);
+  box-shadow: var(--glass-shadow);
+  transition: var(--transition);
+}
+
+.glass-panel:hover {
+  background: var(--glass-hover);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Typography Utilities */
+.text-gradient {
+  background: linear-gradient(to right, #34d399, #3b82f6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
+}
+
+h1 { font-size: 3.5rem; font-weight: 700; line-height: 1.1; margin-bottom: 1rem; letter-spacing: -0.02em; }
+h2 { font-size: 2.25rem; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+p { font-size: 1.125rem; line-height: 1.6; color: var(--text-secondary); }
+
+/* Layout Utilities */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: #09090b; }
+::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #52525b; }
+/* Reset and basic layout handled by index.css */
+
+.app-wrapper {
+  padding: 4rem 0 8rem;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+}
+
+/* Stunning Animated Background Glows */
+.bg-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  z-index: 0;
+  opacity: 0.5;
+  animation: pulseGlow 10s infinite alternate cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glow-1 {
+  top: -10%;
+  left: -10%;
+  width: 50vw;
+  height: 50vw;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, transparent 70%);
+}
+
+.glow-2 {
+  top: 40%;
+  right: -20%;
+  width: 60vw;
+  height: 60vw;
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.1) 0%, transparent 70%);
+  animation-delay: -3s;
+}
+
+.glow-3 {
+  bottom: -20%;
+  left: 20%;
+  width: 40vw;
+  height: 40vw;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.08) 0%, transparent 70%);
+  animation-delay: -7s;
+}
+
+@keyframes pulseGlow {
+  0% {
+    transform: scale(1) translate(0, 0);
+    opacity: 0.4;
+  }
+
+  100% {
+    transform: scale(1.1) translate(20px, -20px);
+    opacity: 0.7;
+  }
+}
+
+.relative-z {
+  position: relative;
+  z-index: 10;
+}
+
+/* Enhanced Hero Section */
+.hero {
+  text-align: center;
+  margin-bottom: 5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 0.4rem 1.2rem;
+  border-radius: 100px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-primary);
+  margin-bottom: 2rem;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+}
+
+.hero-title {
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  font-weight: 800;
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.03em;
+  text-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.hero-subtitle {
+  max-width: 650px;
+  margin: 0 auto 3.5rem;
+  font-size: 1.25rem;
+  color: #a1a1aa;
+  line-height: 1.7;
+}
+
+/* Premium Search Box with Glow */
+.search-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 750px;
+  margin: 0 auto;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-radius: 100px;
+  background: rgba(20, 20, 23, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  position: relative;
+  transition: all 0.4s ease;
+}
+
+.search-box:focus-within {
+  border-color: rgba(16, 185, 129, 0.5);
+  box-shadow: 0 10px 50px rgba(16, 185, 129, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  transform: translateY(-2px);
+}
+
+.search-icon {
+  color: #71717a;
+  margin-left: 1rem;
+}
+
+.search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-size: 1.15rem;
+  padding: 1rem 0.5rem;
+  font-family: inherit;
+  font-weight: 400;
+}
+
+.search-input::placeholder {
+  color: #71717a;
+}
+
+.search-input:focus::placeholder {
+  opacity: 0.5;
+}
+
+.search-btn {
+  background: linear-gradient(135deg, var(--accent-primary) 0%, #059669 100%);
+  color: #fff;
+  border: none;
+  padding: 1rem 2.5rem;
+  border-radius: 100px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-family: inherit;
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+  white-space: nowrap;
+}
+
+.search-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+}
+
+/* Results Section Header */
+.section-title {
+  margin-bottom: 3rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 1.5rem;
+}
+
+.results-count {
+  font-size: 1rem;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.5rem 1rem;
+  border-radius: 100px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.results-count span {
+  color: var(--accent-primary);
+  font-weight: 700;
+  font-size: 1.1rem;
+}
+
+/* Property Grid Layout */
+.property-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 2.5rem;
+}
+
+/* Advanced Property Card */
+.property-card {
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: rgba(24, 24, 27, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 24px;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  /* Bouncy hover */
+  position: relative;
+}
+
+.property-card:hover {
+  transform: translateY(-10px) scale(1.01);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 40px rgba(16, 185, 129, 0.05);
+}
+
+.image-container {
+  overflow: hidden;
+  position: relative;
+  height: 240px;
+  border-radius: 24px 24px 0 0;
+  mask-image: radial-gradient(white, black);
+  -webkit-mask-image: -webkit-radial-gradient(white, black);
+}
+
+.property-image {
+  height: 100%;
+  width: 100%;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.property-card:hover .property-image {
+  transform: scale(1.1);
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.platform-badge {
+  position: absolute;
+  top: 1.25rem;
+  left: 1.25rem;
+  padding: 0.4rem 1rem;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  color: #fff;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.price-tag {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: rgba(16, 185, 129, 0.95);
+  color: white;
+  padding: 0.6rem 1.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  border-radius: 16px 0 0 0;
+  backdrop-filter: blur(10px);
+  box-shadow: -4px -4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.badge-zameen {
+  background: rgba(245, 158, 11, 0.6);
+}
+
+.badge-graana {
+  background: rgba(16, 185, 129, 0.6);
+}
+
+.badge-olx {
+  background: rgba(59, 130, 246, 0.6);
+}
+
+.property-content {
+  padding: 1.75rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(to bottom, rgba(24, 24, 27, 0) 0%, rgba(15, 15, 18, 0.8) 100%);
+}
+
+.property-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: #fff;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.property-location {
+  font-size: 0.9rem;
+  color: #a1a1aa;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Beautiful Spec Icons Layout */
+.property-specs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  margin-bottom: 1.5rem;
+}
+
+.spec-divider {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.spec-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: #e4e4e7;
+  position: relative;
+  cursor: help;
+}
+
+.spec-icon {
+  color: var(--accent-primary);
+  opacity: 0.8;
+}
+
+/* Tooltips for Specs */
+.tooltip-container .tooltip {
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(0, 0, 0, 0.9);
+  color: white;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 100;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.tooltip-container:hover .tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Stunning Action Buttons for Contact */
+.card-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: auto;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+.btn-call {
+  background: rgba(24, 24, 27, 0.8);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btn-call:hover {
+  background: #fff;
+  color: #000;
+  transform: translateY(-2px);
+}
+
+.btn-whatsapp {
+  background: rgba(37, 211, 102, 0.1);
+  color: #25D366;
+  border: 1px solid rgba(37, 211, 102, 0.2);
+}
+
+.btn-whatsapp:hover {
+  background: #25D366;
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(37, 211, 102, 0.3);
+}
+
+/* Empty State */
+.no-results {
+  text-align: center;
+  padding: 4rem 2rem;
+  border-radius: 24px;
+}
+
+.no-results p {
+  margin-bottom: 2rem;
+}
+
+.reset-btn {
+  background: transparent;
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  padding: 0.75rem 2rem;
+  border-radius: 100px;
+  font-family: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.reset-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* Responsiveness */
+@media (max-width: 768px) {
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .search-box {
+    flex-direction: column;
+    border-radius: 24px;
+    padding: 1rem;
+  }
+
+  .search-btn {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .search-input {
+    width: 100%;
+    padding-left: 1rem;
+    text-align: center;
+  }
+
+  .search-icon {
+    display: none;
+  }
+
+  .property-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+const { useState, useMemo } = React;
+
+const MOCK_PROPERTIES = [
+  {
+    id: 1,
+    title: "Ultra-Modern 1 Kanal Smart Villa",
+    location: "Sector C, Bahria Town Lahore",
+    price: "2.5 Lac/mo",
+    beds: 5,
+    baths: 6,
+    area: "1 Kanal",
+    platform: "Zameen",
+    phone: "0300-1234567",
+    url: "https://www.zameen.com",
+    image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    id: 2,
+    title: "Luxury Furnished Apartment with Pool Access",
+    location: "Jasmine Block, Bahria Town Lahore",
+    price: "85,000/mo",
+    beds: 2,
+    baths: 2,
+    area: "10 Marla",
+    platform: "Graana",
+    phone: "0321-9876543",
+    url: "https://www.graana.com",
+    image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    id: 3,
+    title: "Prime Corner House Near Eiffel Tower",
+    location: "Sector E, Bahria Town Lahore",
+    price: "1.8 Lac/mo",
+    beds: 4,
+    baths: 5,
+    area: "10 Marla",
+    platform: "OLX",
+    phone: "0333-5554443",
+    url: "https://www.olx.com.pk",
+    image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    id: 4,
+    title: "Brand New 5 Marla Designer House",
+    location: "Sector F, Bahria Town Lahore",
+    price: "90,000/mo",
+    beds: 3,
+    baths: 4,
+    area: "5 Marla",
+    platform: "Zameen",
+    phone: "0301-1122334",
+    url: "https://www.zameen.com",
+    image: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    id: 5,
+    title: "Spacious Upper Portion with Terrace",
+    location: "Tauheed Block, Bahria Town Lahore",
+    price: "60,000/mo",
+    beds: 2,
+    baths: 2,
+    area: "10 Marla",
+    platform: "Graana",
+    phone: "0345-6677889",
+    url: "https://www.graana.com",
+    image: "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+  },
+  {
+    id: 6,
+    title: "Grand 2 Kanal Mansion facing Park",
+    location: "Sector B, Bahria Town Lahore",
+    price: "4.5 Lac/mo",
+    beds: 6,
+    baths: 7,
+    area: "2 Kanal",
+    platform: "Zameen",
+    phone: "0300-9988776",
+    url: "https://www.zameen.com",
+    image: "https://images.unsplash.com/photo-1613490908592-fd5e2366b537?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+  }
+];
+
+function App() {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  // Functional Search: Filter properties based on the search term
+  const filteredProperties = useMemo(() => {
+    if (!searchTerm.trim()) return MOCK_PROPERTIES;
+
+    const lowercasedTerm = searchTerm.toLowerCase();
+    return MOCK_PROPERTIES.filter(property =>
+      property.title.toLowerCase().includes(lowercasedTerm) ||
+      property.location.toLowerCase().includes(lowercasedTerm) ||
+      property.platform.toLowerCase().includes(lowercasedTerm) ||
+      property.area.toLowerCase().includes(lowercasedTerm)
+    );
+  }, [searchTerm]);
+
+  return (
+    <div className="app-wrapper">
+      {/* Animated Background Elements */}
+      <div className="bg-glow glow-1"></div>
+      <div className="bg-glow glow-2"></div>
+      <div className="bg-glow glow-3"></div>
+
+      <div className="container relative-z">
+
+        {/* Header / Hero */}
+        <header className="hero">
+          <div className="hero-badge">🚀 Next-Gen Real Estate Search</div>
+          <h1 className="hero-title">
+            Discover Exceptional Rentals in<br />
+            <span className="text-gradient">Bahria Town Lahore</span>
+          </h1>
+          <p className="hero-subtitle">
+            Experience the future of property hunting. Real-time aggregation from Zameen, Graana, and OLX, deduplicated and beautifully presented just for you.
+          </p>
+
+          <div className="search-box glass-panel glass-panel-glow">
+            <svg className="search-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            <input
+              type="text"
+              className="search-input"
+              placeholder="Search e.g. 'Sector C', '1 Kanal', 'Zameen'..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <button className="search-btn">Find Homes</button>
+          </div>
+        </header>
+
+        {/* Results Section */}
+        <main>
+          <div className="section-title">
+            <h2>{searchTerm ? 'Search Results' : 'Featured Premium Rentals'}</h2>
+            <div className="results-count">
+              <span>{filteredProperties.length}</span> properties found
+            </div>
+          </div>
+
+          {filteredProperties.length === 0 ? (
+            <div className="no-results glass-panel">
+              <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" style={{ color: 'var(--text-secondary)', marginBottom: '1rem' }}><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="12" x2="16" y2="12"></line></svg>
+              <h3>No properties match your search.</h3>
+              <p>Try searching for a different sector or property size.</p>
+              <button className="reset-btn" onClick={() => setSearchTerm('')}>Clear Search</button>
+            </div>
+          ) : (
+            <div className="property-grid">
+              {filteredProperties.map(property => (
+                <div key={property.id} className="property-card glass-panel" onClick={() => window.open(property.url, "_blank")} style={{cursor: "pointer", position: "relative"}}>
+                  <div className="image-container">
+                    <div
+                      className="property-image"
+                      style={{ backgroundImage: `url(${property.image})` }}
+                    ></div>
+                    <div className="image-overlay"></div>
+                    <span className={`platform-badge badge-${property.platform.toLowerCase()}`}>
+                      {property.platform}
+                    </span>
+                    <div className="price-tag">PKR {property.price}</div>
+                  </div>
+
+                  <div className="property-content">
+                    <h3 className="property-title">{property.title}</h3>
+                    <div className="property-location">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="spec-icon"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+                      {property.location}
+                    </div>
+
+                    <div className="property-specs">
+                      <div className="spec-item tooltip-container">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="spec-icon"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+                        <span>{property.beds}</span>
+                        <div className="tooltip">Bedrooms</div>
+                      </div>
+                      <div className="spec-divider"></div>
+                      <div className="spec-item tooltip-container">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="spec-icon"><path d="M2 12h20"></path><path d="M12 2v20"></path><path d="M4.93 4.93l14.14 14.14"></path><path d="M19.07 4.93L4.93 19.07"></path></svg>
+                        <span>{property.area}</span>
+                        <div className="tooltip">Area Size</div>
+                      </div>
+                      <div className="spec-divider"></div>
+                      <div className="spec-item tooltip-container">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="spec-icon"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                        <span>{property.baths}</span>
+                        <div className="tooltip">Bathrooms</div>
+                      </div>
+                    </div>
+
+                    {/* Contact Actions */}`n                    <div style={{fontSize: "0.8rem", color: "var(--accent-primary)", marginBottom: "0.5rem", textAlign: "center"}}>Click card to view on {property.platform}</div>
+                    <div className="card-actions">
+                      <a href={`tel:${property.phone}`} className="action-btn btn-call" onClick={(e) => e.stopPropagation()}>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                        {property.phone}
+                      </a>
+                      <a href={`https://wa.me/92${property.phone.replace(/[^0-9]/g, '').substring(1)}`} target="_blank" rel="noreferrer" className="action-btn btn-whatsapp">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                        WhatsApp
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root")); root.render(<App />);
+
+    </script>
+</body>
+</html>
+
